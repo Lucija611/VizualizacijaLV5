@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <title>Z5-3</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/topojson@3"></script>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 10px;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+        }
+
+        svg {
+            border: 1px solid #ccc;
+            background: #f5f5f5;
+        }
+
+        .county {
+            stroke: white;
+            stroke-width: 0.8;
+            cursor: pointer;
+        }
+
+        .county:hover {
+            stroke: black;
+            stroke-width: 2;
+        }
+
+        #info {
+            width: 320px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            background: #fafafa;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Podaci po županijama</h2>
+
+<div class="container">
+    <div id="map"></div>
+    <div id="info"></div>
+</div>
+
+<script>
+var width = 850;
+var height = 600;
+
+var svg = d3.select("#map")
+    .append("svg")
+    .attr("width", width)
+    .attr("height", height);
+
+d3.json("cro.json").then(function(cro) {
+    var zupanije = topojson.feature(cro, cro.objects.layer1);
+
+    var projection = d3.geoMercator()
+        .fitSize([width, height], zupanije);
+
+    var path = d3.geoPath()
+        .projection(projection);
+
+    var maxPop = d3.max(zupanije.features, function(d) {
+        return d.properties.population;
+    });
+
+    var color = d3.scaleLinear()
+        .domain([0, maxPop])
+        .range(["#d9edf7", "#08519c"]);
+
+    svg.selectAll("path")
+        .data(zupanije.features)
+        .enter()
+        .append("path")
+        .attr("class", "county")
+        .attr("d", path)
+        .attr("fill", function(d) {
+            return color(d.properties.population);
+        })
+        .on("click", function(event, d) {
+            d3.select("#info").html(
+                "<b>" + d.properties.name + "</b><br><br>" +
+                "Broj stanovnika: " + d.properties.population + "<br>" +
+                "Površina: " + d.properties.area + " km2<br>" +
+                "Župan: " + d.properties.mayor
+            );
+        });
+});
+</script>
+
+</body>
+</html>

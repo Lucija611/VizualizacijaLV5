@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <title>Z5-1</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/topojson@3"></script>
+    <style>
+        body {
+            font-family: Arial;
+        }
+
+        #info {
+            margin: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        svg {
+            border: 1px solid #ccc;
+            background: #f5f5f5;
+        }
+
+        .county {
+            fill: #b0c4de;
+            stroke: white;
+            stroke-width: 0.7;
+        }
+
+        .county:hover {
+            fill: orange;
+        }
+    </style>
+</head>
+<body>
+
+<div id="info">Prijeđi mišem preko županije</div>
+<div id="map"></div>
+
+<script>
+var width = 900;
+var height = 650;
+
+var svg = d3.select("#map")
+    .append("svg")
+    .attr("width", width)
+    .attr("height", height);
+
+d3.json("cro_regv3.json").then(function(cro) {
+    var zupanije = topojson.feature(cro, cro.objects.layer1);
+
+    var projection = d3.geoMercator()
+        .fitSize([width, height], zupanije);
+
+    var path = d3.geoPath()
+        .projection(projection);
+
+    svg.selectAll("path")
+        .data(zupanije.features)
+        .enter()
+        .append("path")
+        .attr("class", "county")
+        .attr("d", path)
+        .on("mouseover", function(event, d) {
+            d3.select("#info").text("Županija: " + d.properties.name);
+        })
+        .on("mouseout", function() {
+            d3.select("#info").text("Prijeđi mišem preko županije");
+        });
+});
+</script>
+
+</body>
+</html>
